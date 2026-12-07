@@ -20,6 +20,7 @@ public class OrganizationConfigRepresentation {
   private String defaultSyncMode;
   private Map<String, List<String>> attributes = new HashMap<>();
   private Boolean scimEnabled;
+  private Boolean switchOrganizationTokensEnabled = true;
 
   public OrganizationConfigRepresentation() {}
 
@@ -173,6 +174,28 @@ public class OrganizationConfigRepresentation {
     this.scimEnabled = scimEnabled;
   }
 
+  /**
+   * Whether &#x60;PUT /{realm}/users/switch-organization&#x60; may return a token set. When false,
+   * every switch returns 204 with no tokens, whatever the &#x60;tokens&#x60; query parameter says.
+   * This opts the realm into the behavior that becomes the only one in the Keycloak 27 release.
+   * Leaving the field out of a config update keeps the current value.
+   */
+  public OrganizationConfigRepresentation switchOrganizationTokensEnabled(
+      Boolean switchOrganizationTokensEnabled) {
+    this.switchOrganizationTokensEnabled = switchOrganizationTokensEnabled;
+    return this;
+  }
+
+  @JsonProperty("switchOrganizationTokensEnabled")
+  public Boolean getSwitchOrganizationTokensEnabled() {
+    return switchOrganizationTokensEnabled;
+  }
+
+  @JsonProperty("switchOrganizationTokensEnabled")
+  public void setSwitchOrganizationTokensEnabled(Boolean switchOrganizationTokensEnabled) {
+    this.switchOrganizationTokensEnabled = switchOrganizationTokensEnabled;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) {
@@ -192,7 +215,10 @@ public class OrganizationConfigRepresentation {
             this.defaultPostBrokerFlow, organizationConfigRepresentation.defaultPostBrokerFlow)
         && Objects.equals(this.defaultSyncMode, organizationConfigRepresentation.defaultSyncMode)
         && Objects.equals(this.attributes, organizationConfigRepresentation.attributes)
-        && Objects.equals(this.scimEnabled, organizationConfigRepresentation.scimEnabled);
+        && Objects.equals(this.scimEnabled, organizationConfigRepresentation.scimEnabled)
+        && Objects.equals(
+            this.switchOrganizationTokensEnabled,
+            organizationConfigRepresentation.switchOrganizationTokensEnabled);
   }
 
   @Override
@@ -205,7 +231,8 @@ public class OrganizationConfigRepresentation {
         defaultPostBrokerFlow,
         defaultSyncMode,
         attributes,
-        scimEnabled);
+        scimEnabled,
+        switchOrganizationTokensEnabled);
   }
 
   @Override
@@ -223,6 +250,9 @@ public class OrganizationConfigRepresentation {
     sb.append("    defaultSyncMode: ").append(toIndentedString(defaultSyncMode)).append("\n");
     sb.append("    attributes: ").append(toIndentedString(attributes)).append("\n");
     sb.append("    scimEnabled: ").append(toIndentedString(scimEnabled)).append("\n");
+    sb.append("    switchOrganizationTokensEnabled: ")
+        .append(toIndentedString(switchOrganizationTokensEnabled))
+        .append("\n");
     sb.append("}");
     return sb.toString();
   }

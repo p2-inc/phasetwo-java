@@ -3,9 +3,9 @@
   "spec": {
     "repo": "p2-inc/phasetwo-docs",
     "path": "openapi.yaml",
-    "sha": "12f70733cc69ee03205c0537f1747c6922523422"
+    "sha": "b7c13bf79e2e1bec8ed26f17de81f142c892e4de"
   },
-  "apiVersion": "0.3.0",
+  "apiVersion": "0.4.0",
   "openapiGenerator": "v7.27.0",
   "generatedPaths": "src/gen/java/io/phasetwo/client/openapi/api src/gen/java/io/phasetwo/client/openapi/model src/gen/java/io/phasetwo/client/openapi/RestResourceRoot.java src/main/openapi/openapi.yaml"
 }

@@ -103,14 +103,25 @@ public interface UsersApi {
       List<OrganizationRoleRepresentation> organizationRoleRepresentation);
 
   /**
-   * Switch the active organization context for the authenticated user
+   * Switch the active organization context for the authenticated user. Returning a token set from
+   * this endpoint is deprecated: from the Keycloak 27 release it always returns 204, and clients
+   * refresh their tokens through the token endpoint to pick up the new active organization. Call it
+   * with `tokens=false` to get that behavior now.
    *
    * @param realm realm name (not id!)
    * @param switchOrganizationRepresentation
-   * @return Active organization switched successfully. Returns a new token set reflecting the
-   *     updated active organization; clients should replace their stored tokens with these.
-   * @return Malformed request body
-   * @return User is not a member of this organization
+   * @param tokens When false, only switch the active organization and return 204 with no tokens.
+   *     Defaults to true. Ignored (always 204) when the realm&#39;s
+   *     &#x60;switchOrganizationTokensEnabled&#x60; setting is false.
+   * @return Deprecated. Active organization switched. Returns a new token set issued on the
+   *     caller's existing user session (same `sid`, no new session); clients should replace their
+   *     stored tokens with these.
+   * @return Active organization switched; no tokens returned. Returned when `tokens=false`, when
+   *     the realm's `switchOrganizationTokensEnabled` setting is false, or when the caller's access
+   *     token is DPoP-bound.
+   * @return Malformed request body, or tokens were requested for an access token that is not tied
+   *     to a user session (for example a service account).
+   * @return User is not a member of this organization, or the caller's session has ended.
    * @return Organization not found
    */
   @PUT
@@ -119,5 +130,6 @@ public interface UsersApi {
   @Produces({"application/json"})
   Response switchActiveOrganization(
       @PathParam("realm") String realm,
-      SwitchOrganizationRepresentation switchOrganizationRepresentation);
+      SwitchOrganizationRepresentation switchOrganizationRepresentation,
+      @QueryParam("tokens") @DefaultValue("true") Boolean tokens);
 }
