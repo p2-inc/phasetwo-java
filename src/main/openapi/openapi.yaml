@@ -46,7 +46,7 @@ info:
 
     See [SDKs](https://phasetwo.io/docs/api/sdks/) for installation and examples.
   title: Phase Two Admin REST API
-  version: 0.3.0
+  version: 0.4.0
 externalDocs:
   description: Public documentation
   url: https://phasetwo.io/docs
@@ -2874,7 +2874,11 @@ paths:
       - tag: Users
   /{realm}/users/switch-organization:
     put:
-      description: Switch the active organization context for the authenticated user
+      description: "Switch the active organization context for the authenticated user.\
+        \ Returning a token set from this endpoint is deprecated: from the Keycloak\
+        \ 27 release it always returns 204, and clients refresh their tokens through\
+        \ the token endpoint to pick up the new active organization. Call it with\
+        \ `tokens=false` to get that behavior now."
       operationId: switchActiveOrganization
       parameters:
       - description: realm name (not id!)
@@ -2885,6 +2889,17 @@ paths:
         schema:
           type: string
         style: simple
+      - description: "When false, only switch the active organization and return 204\
+          \ with no tokens. Defaults to true. Ignored (always 204) when the realm's\
+          \ `switchOrganizationTokensEnabled` setting is false."
+        explode: true
+        in: query
+        name: tokens
+        required: false
+        schema:
+          default: true
+          type: boolean
+        style: form
       requestBody:
         content:
           application/json:
@@ -2897,13 +2912,19 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/AccessTokenResponse"
-          description: Active organization switched successfully. Returns a new token
-            set reflecting the updated active organization; clients should replace
-            their stored tokens with these.
+          description: "Deprecated. Active organization switched. Returns a new token\
+            \ set issued on the caller's existing user session (same `sid`, no new\
+            \ session); clients should replace their stored tokens with these."
+        "204":
+          description: "Active organization switched; no tokens returned. Returned\
+            \ when `tokens=false`, when the realm's `switchOrganizationTokensEnabled`\
+            \ setting is false, or when the caller's access token is DPoP-bound."
         "400":
-          description: Malformed request body
+          description: "Malformed request body, or tokens were requested for an access\
+            \ token that is not tied to a user session (for example a service account)."
         "401":
-          description: User is not a member of this organization
+          description: "User is not a member of this organization, or the caller's\
+            \ session has ended."
         "404":
           description: Organization not found
       summary: Switch active organization for authenticated user
@@ -3887,6 +3908,7 @@ components:
           - attributes
           - attributes
         scimEnabled: true
+        switchOrganizationTokensEnabled: true
       properties:
         createAdminUser:
           description: Whether to create a default admin user for new organizations
@@ -3919,6 +3941,15 @@ components:
             provisioning. When false (the default) the organization SCIM
             configuration endpoints under `/{realm}/orgs/{orgId}/scim`
             return 404 and the SCIM tab is hidden in the Admin UI.
+          type: boolean
+        switchOrganizationTokensEnabled:
+          default: true
+          description: |
+            Whether `PUT /{realm}/users/switch-organization` may return a token
+            set. When false, every switch returns 204 with no tokens, whatever
+            the `tokens` query parameter says. This opts the realm into the
+            behavior that becomes the only one in the Keycloak 27 release.
+            Leaving the field out of a config update keeps the current value.
           type: boolean
       type: object
     OrganizationsExportRepresentation:
